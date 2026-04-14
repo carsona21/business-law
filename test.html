@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Test Mode (Local Study)</title>
+  <style>
+    :root{
+      --bg:#08111f;
+      --text:#eef4ff;
+      --muted:#a8b8d8;
+      --accent:#8ec5ff;
+      --good:#41d698;
+      --bad:#ff6d7f;
+      --warn:#ffd166;
+      --border:rgba(255,255,255,.12);
+      --shadow:0 18px 44px rgba(0,0,0,.32);
+      --radius:18px;
+      --mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans:Georgia, "Times New Roman", serif;
+      --ui:"Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--text);
+      background:
+        radial-gradient(900px 620px at 0% 0%, rgba(94,169,255,.20), transparent 62%),
+        radial-gradient(780px 620px at 100% 20%, rgba(65,214,152,.14), transparent 60%),
+        linear-gradient(160deg, #06101c, #0a1730 52%, #08101c);
+      font-family:var(--ui);
+    }
+    header, main{
+      width:min(980px, calc(100% - 32px));
+      margin:0 auto;
+    }
+    header{ padding:28px 0 10px; }
+    h1{
+      margin:0 0 8px;
+      font-size:clamp(26px, 4vw, 38px);
+      font-family:var(--sans);
+      font-weight:700;
+    }
+    .sub{
+      margin:0;
+      color:var(--muted);
+      line-height:1.5;
+      max-width:720px;
+    }
+    .toplinks{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+    .linkchip, .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      text-decoration:none;
+      font-size:13px;
+      font-weight:700;
+    }
+    main{
+      padding:12px 0 40px;
+      display:grid;
+      gap:14px;
+    }
+    .panel{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      background:rgba(0,0,0,.14);
+    }
+    .hd h2{
+      margin:0;
+      font-size:15px;
+    }
+    .bd{ padding:16px; }
+    textarea{
+      width:100%;
+      min-height:180px;
+      resize:vertical;
+      background:rgba(0,0,0,.24);
+      border:1px solid var(--border);
+      border-radius:16px;
+      color:var(--text);
+      padding:14px;
+      font:13px/1.45 var(--mono);
+      outline:none;
+    }
+    textarea:focus{ border-color:rgba(142,197,255,.55); }
+    .row{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-top:14px;
+    }
+    .btn{
+      appearance:none;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 14px;
+      background:rgba(94,169,255,.16);
+      color:var(--text);
+      cursor:pointer;
+      font-weight:800;
+    }
+    .btn.secondary{ background:rgba(255,255,255,.06); }
+    .btn.danger{ background:rgba(255,109,127,.15); }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; }
+    .lengths, .choices{
+      display:grid;
+      gap:10px;
+    }
+    .lengths{
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      max-width:420px;
+    }
+    .lengthBtn{
+      text-align:center;
+      padding:12px 10px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+      cursor:pointer;
+      font-weight:800;
+    }
+    .lengthBtn.active{
+      background:rgba(94,169,255,.24);
+      border-color:rgba(142,197,255,.55);
+    }
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      gap:10px;
+    }
+    @media (max-width:760px){
+      .stats{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+      .lengths{ grid-template-columns:1fr; max-width:none; }
+    }
+    .stat{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:rgba(0,0,0,.18);
+      padding:12px;
+    }
+    .stat .k{
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:4px;
+    }
+    .stat .v{
+      font-weight:800;
+      font-size:16px;
+    }
+    .progressbar{
+      margin-top:12px;
+      height:10px;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.08);
+    }
+    .progressbar > div{
+      height:100%;
+      width:0%;
+      transition:width .2s ease;
+      background:linear-gradient(90deg, rgba(65,214,152,.92), rgba(94,169,255,.92));
+    }
+    .scenario{
+      margin-top:14px;
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:18px;
+      background:rgba(0,0,0,.18);
+    }
+    .scenario .label{
+      color:#c8d8f8;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      font-size:11px;
+      font-weight:800;
+      margin-bottom:10px;
+    }
+    .scenario p{
+      margin:0;
+      font:17px/1.6 var(--sans);
+    }
+    .choice{
+      width:100%;
+      text-align:left;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:13px 14px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:14px;
+    }
+    .choice.correct{
+      background:rgba(65,214,152,.14);
+      border-color:rgba(65,214,152,.58);
+    }
+    .choice.wrong{
+      background:rgba(255,109,127,.14);
+      border-color:rgba(255,109,127,.58);
+    }
+    .feedback{
+      margin-top:12px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:12px 14px;
+      background:rgba(0,0,0,.18);
+      display:grid;
+      gap:8px;
+    }
+    .feedback.good{ border-color:rgba(65,214,152,.55); }
+    .feedback.bad{ border-color:rgba(255,109,127,.55); }
+    .feedback .title{ font-weight:900; }
+    .hint, .footerNote{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.45;
+    }
+    .hidden{ display:none !important; }
+    .kbd{
+      font-family:var(--mono);
+      font-size:12px;
+      font-weight:800;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background:rgba(0,0,0,.20);
+    }
+    .summary{
+      display:grid;
+      gap:12px;
+    }
+    .summaryCard{
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:rgba(0,0,0,.16);
+      padding:14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Test Mode</h1>
+    <p class="sub">
+      Build a practice test from your business law terms. Each question gives you a short hypothetical and you choose the best legal term from your document.
+    </p>
+    <div class="toplinks">
+      <a class="linkchip" href="study.html">Back to study mode</a>
+      <span class="pill" id="savedPill">Waiting for terms</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" id="setupPanel">
+      <div class="hd">
+        <h2>1) Import Terms And Pick Test Length</h2>
+        <span class="pill" id="setupStatus">Not started</span>
+      </div>
+      <div class="bd">
+        <textarea id="importBox" placeholder="Paste lines like:
+Consideration: Something of legal value given in exchange for a promise
+Negligence: Failure to exercise the standard of care a reasonable person would use
+Offer: A promise or commitment to do or refrain from doing some specified act"></textarea>
+
+        <div style="margin-top:16px;">
+          <div style="font-weight:800; margin-bottom:10px;">Question count</div>
+          <div class="lengths">
+            <button class="lengthBtn active" type="button" data-count="30">30 questions</button>
+            <button class="lengthBtn" type="button" data-count="40">40 questions</button>
+            <button class="lengthBtn" type="button" data-count="50">50 questions</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="hint">
+            The answer choices only use your imported terms. If you have fewer cards than the selected test length, terms repeat in a new order so the test still reaches 30, 40, or 50 questions.
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn secondary" id="loadSampleBtn" type="button">Load sample set</button>
+            <button class="btn" id="startBtn" type="button">Start test</button>
+            <button class="btn danger" id="resetBtn" type="button">Clear</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="testPanel">
+      <div class="hd">
+        <h2>2) Hypothetical Test</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <span class="pill" id="progressPill">Question 1 / 30</span>
+          <span class="pill" id="remainingPill">Remaining: 29</span>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="stats">
+          <div class="stat">
+            <div class="k">Score</div>
+            <div class="v" id="scoreText">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Accuracy</div>
+            <div class="v" id="accuracyText">-</div>
+          </div>
+          <div class="stat">
+            <div class="k">Correct answers</div>
+            <div class="v" id="correctText">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Question set</div>
+            <div class="v" id="lengthText">30 questions</div>
+          </div>
+        </div>
+
+        <div class="progressbar" aria-label="test progress">
+          <div id="progressFill"></div>
+        </div>
+
+        <div class="scenario">
+          <div class="label">Hypothetical</div>
+          <p id="scenarioText">-</p>
+        </div>
+
+        <div class="choices" id="choicesBox" style="margin-top:14px;"></div>
+
+        <div class="feedback hidden" id="feedbackBox">
+          <div class="title" id="feedbackTitle">Correct</div>
+          <div id="feedbackText"></div>
+          <div class="hint" id="feedbackHint"></div>
+          <div>
+            <button class="btn" id="nextBtn" type="button">Next question</button>
+          </div>
+        </div>
+
+        <div class="footerNote" style="margin-top:12px;">
+          Keyboard: <span class="kbd">1</span>, <span class="kbd">2</span>, <span class="kbd">3</span>, <span class="kbd">4</span> to answer. Press <span class="kbd">Enter</span> after feedback to continue.
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="resultsPanel">
+      <div class="hd">
+        <h2>3) Results</h2>
+        <span class="pill">Test complete</span>
+      </div>
+      <div class="bd">
+        <div class="summary">
+          <div class="summaryCard">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Final score</div>
+            <div id="finalScore" style="font-size:28px; font-weight:900;">0 / 30</div>
+          </div>
+          <div class="summaryCard">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Review</div>
+            <div id="reviewText">You have not taken a test yet.</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn secondary" id="retryBtn" type="button">Retake same length</button>
+          <button class="btn" id="backToSetupBtn" type="button">Back to setup</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TERMS_STORAGE_KEY = "business-law-terms";
+
+    function shuffle(arr){
+      for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function escapeHTML(str){
+      return str.replace(/[&<>"']/g, (m)=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        "\"":"&quot;",
+        "'":"&#39;"
+      }[m]));
+    }
+
+    function clamp(n, min, max){
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function toPhrase(def){
+      const clean = def.replace(/\s+/g, " ").trim().replace(/[.]+$/, "");
+      if(!clean) return "an issue described in the course material";
+      return clean.charAt(0).toLowerCase() + clean.slice(1);
+    }
+
+    function parseCards(text){
+      const seen = new Set();
+      return text
+        .split(/\r?\n/)
+        .map((line)=>line.trim())
+        .filter(Boolean)
+        .map((line)=>{
+          const idx = line.indexOf(":");
+          if(idx === -1) return null;
+          const term = line.slice(0, idx).trim();
+          const def = line.slice(idx + 1).trim();
+          if(!term || !def) return null;
+          const key = `${term}||${def}`.toLowerCase();
+          if(seen.has(key)) return null;
+          seen.add(key);
+          return {
+            id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2),
+            term,
+            def
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function scenarioFromCard(card, variant){
+      const phrase = toPhrase(card.def);
+      const templates = [
+        `A business owner is dealing with a dispute that turns on ${phrase}. Which legal term best fits the hypothetical?`,
+        `An exam question describes a situation involving ${phrase}. Which term should you choose?`,
+        `A manager asks counsel to identify the concept defined by ${phrase}. What is the strongest answer?`,
+        `A company memo describes a problem centered on ${phrase}. Which term applies most directly?`,
+        `In a courtroom hypothetical, the key issue is ${phrase}. Which term best matches that situation?`
+      ];
+      return templates[variant % templates.length];
+    }
+
+    function buildExam(cards, count){
+      const exam = [];
+      let variant = 0;
+      while(exam.length < count){
+        const cycle = shuffle(cards.slice());
+        for(const card of cycle){
+          if(exam.length >= count) break;
+          exam.push({
+            card,
+            scenario: scenarioFromCard(card, variant)
+          });
+          variant += 1;
+        }
+      }
+      return exam;
+    }
+
+    function buildChoices(cards, correctCard){
+      const distractors = shuffle(cards.filter((card)=>card.id !== correctCard.id).slice())
+        .slice(0, 3)
+        .map((card)=>card.term);
+      return shuffle([
+        { term: correctCard.term, correct: true },
+        ...distractors.map((term)=>({ term, correct: false }))
+      ]);
+    }
+
+    const state = {
+      cards: [],
+      exam: [],
+      questionCount: 30,
+      currentIndex: 0,
+      currentChoices: [],
+      locked: false,
+      score: 0,
+      correct: 0,
+      missed: []
+    };
+
+    const setupPanel = document.getElementById("setupPanel");
+    const testPanel = document.getElementById("testPanel");
+    const resultsPanel = document.getElementById("resultsPanel");
+    const importBox = document.getElementById("importBox");
+    const setupStatus = document.getElementById("setupStatus");
+    const savedPill = document.getElementById("savedPill");
+    const loadSampleBtn = document.getElementById("loadSampleBtn");
+    const startBtn = document.getElementById("startBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const lengthButtons = Array.from(document.querySelectorAll(".lengthBtn"));
+    const progressPill = document.getElementById("progressPill");
+    const remainingPill = document.getElementById("remainingPill");
+    const scoreText = document.getElementById("scoreText");
+    const accuracyText = document.getElementById("accuracyText");
+    const correctText = document.getElementById("correctText");
+    const lengthText = document.getElementById("lengthText");
+    const progressFill = document.getElementById("progressFill");
+    const scenarioText = document.getElementById("scenarioText");
+    const choicesBox = document.getElementById("choicesBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackText = document.getElementById("feedbackText");
+    const feedbackHint = document.getElementById("feedbackHint");
+    const nextBtn = document.getElementById("nextBtn");
+    const finalScore = document.getElementById("finalScore");
+    const reviewText = document.getElementById("reviewText");
+    const retryBtn = document.getElementById("retryBtn");
+    const backToSetupBtn = document.getElementById("backToSetupBtn");
+
+    function setStatus(text, tone){
+      setupStatus.textContent = text;
+      setupStatus.style.color =
+        tone === "good" ? "var(--good)" :
+        tone === "bad" ? "var(--bad)" :
+        tone === "warn" ? "var(--warn)" : "";
+    }
+
+    function updateSavedPill(){
+      const saved = localStorage.getItem(TERMS_STORAGE_KEY);
+      if(saved){
+        const count = parseCards(saved).length;
+        savedPill.textContent = count ? `${count} saved terms found` : "Saved terms available";
+      }else{
+        savedPill.textContent = "Waiting for terms";
+      }
+    }
+
+    function resetState(){
+      state.exam = [];
+      state.currentIndex = 0;
+      state.currentChoices = [];
+      state.locked = false;
+      state.score = 0;
+      state.correct = 0;
+      state.missed = [];
+    }
+
+    function showSetup(){
+      setupPanel.classList.remove("hidden");
+      testPanel.classList.add("hidden");
+      resultsPanel.classList.add("hidden");
+      feedbackBox.classList.add("hidden");
+    }
+
+    function saveTerms(){
+      localStorage.setItem(TERMS_STORAGE_KEY, importBox.value);
+      updateSavedPill();
+    }
+
+    function startTest(){
+      const cards = parseCards(importBox.value);
+      if(cards.length < 4){
+        setStatus(`Need at least 4 terms. You currently have ${cards.length}.`, "warn");
+        return;
+      }
+
+      state.cards = cards;
+      resetState();
+      state.exam = buildExam(cards, state.questionCount);
+      saveTerms();
+      setStatus(`Loaded ${cards.length} terms for a ${state.questionCount}-question test.`, "good");
+
+      setupPanel.classList.add("hidden");
+      resultsPanel.classList.add("hidden");
+      testPanel.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderStats(){
+      const total = state.exam.length || 1;
+      const answered = state.currentIndex;
+      const currentDisplay = Math.min(answered + 1, total);
+      progressPill.textContent = `Question ${currentDisplay} / ${total}`;
+      remainingPill.textContent = `Remaining: ${Math.max(total - answered - (state.locked ? 1 : 0), 0)}`;
+      scoreText.textContent = String(state.score);
+      correctText.textContent = String(state.correct);
+      accuracyText.textContent = answered === 0 ? "-" : `${Math.round((state.correct / answered) * 100)}%`;
+      lengthText.textContent = `${state.questionCount} questions`;
+      progressFill.style.width = `${clamp((answered / total) * 100, 0, 100)}%`;
+    }
+
+    function renderQuestion(){
+      if(state.currentIndex >= state.exam.length){
+        finishTest();
+        return;
+      }
+
+      state.locked = false;
+      feedbackBox.classList.add("hidden");
+
+      const entry = state.exam[state.currentIndex];
+      state.currentChoices = buildChoices(state.cards, entry.card);
+      scenarioText.textContent = entry.scenario;
+      choicesBox.innerHTML = "";
+
+      state.currentChoices.forEach((choice, index)=>{
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.type = "button";
+        btn.dataset.index = String(index);
+        btn.innerHTML = `<span style="opacity:.72; font-family:var(--mono); font-weight:900; margin-right:10px;">${index + 1}.</span>${escapeHTML(choice.term)}`;
+        btn.addEventListener("click", ()=>answerQuestion(index));
+        choicesBox.appendChild(btn);
+      });
+
+      renderStats();
+    }
+
+    function lockChoices(){
+      state.locked = true;
+      Array.from(choicesBox.querySelectorAll(".choice")).forEach((btn)=>{
+        btn.disabled = true;
+      });
+    }
+
+    function answerQuestion(index){
+      if(state.locked) return;
+
+      const entry = state.exam[state.currentIndex];
+      const choice = state.currentChoices[index];
+      const buttons = Array.from(choicesBox.querySelectorAll(".choice"));
+
+      if(choice.correct){
+        buttons[index].classList.add("correct");
+        state.score += 1;
+        state.correct += 1;
+        feedbackTitle.textContent = "Correct";
+        feedbackText.textContent = `"${entry.card.term}" is the best match for that hypothetical.`;
+        feedbackHint.textContent = `Definition check: ${entry.card.def}`;
+        feedbackBox.classList.add("good");
+        feedbackBox.classList.remove("bad");
+      }else{
+        buttons[index].classList.add("wrong");
+        buttons.forEach((button, buttonIndex)=>{
+          if(state.currentChoices[buttonIndex].correct){
+            button.classList.add("correct");
+          }
+        });
+        state.missed.push(entry.card.term);
+        feedbackTitle.textContent = "Incorrect";
+        feedbackText.textContent = `The correct answer was "${entry.card.term}".`;
+        feedbackHint.textContent = `Definition check: ${entry.card.def}`;
+        feedbackBox.classList.add("bad");
+        feedbackBox.classList.remove("good");
+      }
+
+      state.currentIndex += 1;
+      lockChoices();
+      feedbackBox.classList.remove("hidden");
+      renderStats();
+      nextBtn.focus();
+    }
+
+    function goNext(){
+      if(!state.locked) return;
+      renderQuestion();
+    }
+
+    function finishTest(){
+      testPanel.classList.add("hidden");
+      resultsPanel.classList.remove("hidden");
+      finalScore.textContent = `${state.score} / ${state.exam.length}`;
+
+      if(state.missed.length){
+        const uniqueMissed = [...new Set(state.missed)];
+        reviewText.textContent = `Terms to review: ${uniqueMissed.join(", ")}`;
+      }else{
+        reviewText.textContent = "Perfect score. No review list.";
+      }
+    }
+
+    lengthButtons.forEach((button)=>{
+      button.addEventListener("click", ()=>{
+        lengthButtons.forEach((btn)=>btn.classList.remove("active"));
+        button.classList.add("active");
+        state.questionCount = Number(button.dataset.count);
+      });
+    });
+
+    loadSampleBtn.addEventListener("click", ()=>{
+      importBox.value = [
+        "Consideration: Something of legal value given in exchange for a promise",
+        "Negligence: Failure to exercise the standard of care a reasonable person would use",
+        "Offer: A promise or commitment to do or refrain from doing some specified act",
+        "Acceptance: Voluntary act by the offeree that shows assent to the terms of an offer",
+        "Battery: Unexcused and harmful or offensive physical contact intentionally performed",
+        "Defamation: False statement of fact that harms a person's reputation",
+        "Statutory law: Law enacted by legislative bodies",
+        "Common law: Law developed from court decisions over time"
+      ].join("\n");
+      saveTerms();
+      setStatus("Sample loaded.", "good");
+    });
+
+    startBtn.addEventListener("click", startTest);
+
+    resetBtn.addEventListener("click", ()=>{
+      importBox.value = "";
+      localStorage.removeItem(TERMS_STORAGE_KEY);
+      updateSavedPill();
+      setStatus("Not started");
+      showSetup();
+    });
+
+    nextBtn.addEventListener("click", goNext);
+    retryBtn.addEventListener("click", ()=>startTest());
+    backToSetupBtn.addEventListener("click", showSetup);
+
+    window.addEventListener("keydown", (event)=>{
+      if(testPanel.classList.contains("hidden")) return;
+
+      if(!state.locked && ["1", "2", "3", "4"].includes(event.key)){
+        const index = Number(event.key) - 1;
+        const button = choicesBox.querySelector(`.choice[data-index="${index}"]`);
+        if(button) button.click();
+      }
+
+      if(state.locked && event.key === "Enter"){
+        event.preventDefault();
+        goNext();
+      }
+    });
+
+    showSetup();
+    const savedTerms = localStorage.getItem(TERMS_STORAGE_KEY);
+    if(savedTerms){
+      importBox.value = savedTerms;
+      setStatus("Loaded saved terms.", "good");
+    }
+    updateSavedPill();
+  </script>
+</body>
+</html>

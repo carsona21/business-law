@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Learn Mode (Local Study)</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a33;
+      --card2:#0f1730;
+      --text:#e8ecff;
+      --muted:#a9b3da;
+      --accent:#7aa7ff;
+      --good:#3ddc97;
+      --bad:#ff5c7a;
+      --warn:#ffcc66;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 12px 40px rgba(0,0,0,.35);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      background: radial-gradient(900px 600px at 10% 0%, rgba(122,167,255,.25), transparent 60%),
+                  radial-gradient(800px 600px at 90% 20%, rgba(61,220,151,.18), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    header{
+      padding:28px 18px 10px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    h1{
+      margin:0 0 6px;
+      font-weight:800;
+      letter-spacing:.2px;
+      font-size: clamp(22px, 3vw, 30px);
+    }
+    .sub{
+      color:var(--muted);
+      line-height:1.4;
+      margin:0;
+    }
+    main{
+      max-width:980px;
+      margin: 0 auto;
+      padding: 14px 18px 40px;
+      display:grid;
+      gap: 14px;
+    }
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      background: rgba(0,0,0,.10);
+    }
+    .panel .hd h2{
+      font-size: 15px;
+      margin:0;
+      color: var(--text);
+      letter-spacing:.2px;
+    }
+    .panel .bd{
+      padding: 16px;
+    }
+
+    textarea{
+      width:100%;
+      min-height: 150px;
+      resize: vertical;
+      background: rgba(0,0,0,.22);
+      border:1px solid var(--border);
+      border-radius: 14px;
+      color:var(--text);
+      padding:12px 12px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height:1.35;
+      outline:none;
+    }
+    textarea:focus{ border-color: rgba(122,167,255,.55); }
+
+    .row{
+      display:flex;
+      gap: 10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .btn{
+      appearance:none;
+      border:1px solid var(--border);
+      background: rgba(122,167,255,.14);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-weight:700;
+      letter-spacing:.2px;
+      transition: transform .05s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .btn:hover{ background: rgba(122,167,255,.20); border-color: rgba(122,167,255,.35); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.secondary{
+      background: rgba(255,255,255,.06);
+    }
+    .btn.danger{
+      background: rgba(255,92,122,.14);
+    }
+    .btn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 740px){
+      .stats{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .stat{
+      background: rgba(0,0,0,.18);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .stat .k{ color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    .stat .v{ font-size: 14px; font-weight: 800; letter-spacing:.2px; }
+
+    .pill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight:700;
+    }
+    .progressbar{
+      height:10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid var(--border);
+      overflow:hidden;
+    }
+    .progressbar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(61,220,151,.9), rgba(122,167,255,.9));
+      transition: width .25s ease;
+    }
+
+    .qwrap{
+      display:grid;
+      gap: 12px;
+    }
+    .def{
+      background: rgba(0,0,0,.18);
+      border:1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 14px;
+      line-height:1.45;
+      font-size: 15px;
+    }
+    .def .label{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight:800;
+      letter-spacing:.3px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .choices{
+      display:grid;
+      gap: 10px;
+    }
+    .choice{
+      text-align:left;
+      width:100%;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 12px;
+      cursor:pointer;
+      color: var(--text);
+      font-weight:750;
+      letter-spacing:.15px;
+      transition: background .15s ease, border-color .15s ease, transform .05s ease;
+    }
+    .choice:hover{
+      background: rgba(255,255,255,.09);
+      border-color: rgba(122,167,255,.25);
+    }
+    .choice:active{ transform: translateY(1px); }
+    .choice.correct{
+      border-color: rgba(61,220,151,.65);
+      background: rgba(61,220,151,.12);
+    }
+    .choice.wrong{
+      border-color: rgba(255,92,122,.60);
+      background: rgba(255,92,122,.12);
+    }
+    .choice.selected{
+      border-color: rgba(122,167,255,.55);
+      background: rgba(122,167,255,.16);
+    }
+
+    .feedback{
+      border-radius: 14px;
+      border:1px solid var(--border);
+      padding: 10px 12px;
+      font-weight: 800;
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(0,0,0,.18);
+    }
+    .feedback.good{ border-color: rgba(61,220,151,.55); }
+    .feedback.bad{ border-color: rgba(255,92,122,.55); }
+    .feedback .msg{ display:flex; gap:10px; align-items:center; }
+    .feedback .msg span{
+      display:inline-flex;
+      width: 18px; height: 18px;
+      border-radius: 5px;
+      align-items:center; justify-content:center;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(255,255,255,.08);
+      border:1px solid var(--border);
+    }
+    .hint{
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .hidden{ display:none !important; }
+
+    .footerNote{
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.4;
+    }
+    .kbd{
+      font-family: var(--mono);
+      padding: 2px 6px;
+      border-radius: 8px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.20);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .modeGrid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 740px){
+      .modeGrid{ grid-template-columns: 1fr; }
+    }
+    .modeBtn{
+      text-align:left;
+      border:1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      padding: 14px;
+      cursor:pointer;
+    }
+    .modeBtn.active{
+      border-color: rgba(122,167,255,.55);
+      background: rgba(122,167,255,.18);
+    }
+    .modeBtn .title{
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .modeBtn .desc{
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Local “Learn Mode”</h1>
+    <p class="sub">
+      Paste <span class="kbd">Term: Definition</span> lines → answer definition-to-term multiple choice →
+      missed items come back later → 7 sections. No login. Works offline.
+    </p>
+  </header>
+
+  <main>
+    <section class="panel" id="importPanel">
+      <div class="hd">
+        <h2>1) Import Terms</h2>
+        <span class="pill" id="importStatus">Not started</span>
+      </div>
+      <div class="bd">
+        <textarea id="importBox" placeholder="Paste lines like:
+Law: Enforceable rules governing relationships...
+Ethics: Principles governing what constitutes right or wrong behavior
+..."></textarea>
+
+        <div class="modeGrid" aria-label="mode selector">
+          <button class="modeBtn active" id="studyModeBtn" type="button" data-mode="study">
+            <div class="title">Study mode</div>
+            <div class="desc">7 sections, instant correction, missed questions repeat until mastered.</div>
+          </button>
+          <button class="modeBtn" id="examModeBtn" type="button" data-mode="exam">
+            <div class="title">Exam mode</div>
+            <div class="desc">Take every question once, no immediate correction, final grade at the end.</div>
+          </button>
+        </div>
+
+        <div class="row">
+          <div class="hint">
+            Tips: One card per line. Use the first <span class="kbd">:</span> as the split.
+            Blank lines are ignored.
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn secondary" id="loadSampleBtn" type="button">Load sample set</button>
+            <button class="btn" id="startBtn" type="button">Build set & start</button>
+            <button class="btn danger" id="resetBtn" type="button" title="Clears everything">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="learnPanel">
+      <div class="hd">
+        <h2>2) Learn</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <span class="pill" id="sectionPill">Section 1 / 7</span>
+          <span class="pill" id="queuePill">Queue: 0</span>
+          <button class="btn secondary" id="toggleDefBtn" type="button" title="Show the answer (counts as wrong)">Reveal answer</button>
+        </div>
+      </div>
+
+      <div class="bd">
+        <div class="stats">
+          <div class="stat">
+            <div class="k">Section progress</div>
+            <div class="v" id="sectionProgressText">0 / 0 mastered</div>
+          </div>
+          <div class="stat">
+            <div class="k">Correct streak</div>
+            <div class="v" id="streakText">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Attempts (section)</div>
+            <div class="v" id="attemptsText">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Accuracy (section)</div>
+            <div class="v" id="accuracyText">—</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; display:grid; gap:10px;">
+          <div class="progressbar" aria-label="progress">
+            <div id="progressFill"></div>
+          </div>
+
+          <div class="qwrap">
+            <div class="def">
+              <div class="label">Definition</div>
+              <div id="definitionText">—</div>
+            </div>
+
+            <div class="choices" id="choicesBox"></div>
+
+            <div class="feedback hidden" id="feedbackBox">
+              <div class="msg" id="feedbackMsg">
+                <span>!</span>
+                <div id="feedbackText">—</div>
+              </div>
+              <button class="btn" id="nextBtn" type="button">Next</button>
+            </div>
+
+            <div class="footerNote">
+              Keyboard: <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> to answer,
+              <span class="kbd">Enter</span> for Next (after feedback).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="donePanel">
+      <div class="hd">
+        <h2>Done</h2>
+        <span class="pill" id="donePill">Completed</span>
+      </div>
+      <div class="bd">
+        <p style="margin:0 0 10px; font-weight:800; font-size:16px;">
+          You finished all 7 sections 🎉
+        </p>
+        <p class="sub" style="margin:0 0 14px;">
+          Want to study again later? Keep this file and paste a new set anytime.
+        </p>
+        <div class="row">
+          <button class="btn secondary" id="studyAgainBtn" type="button">Study again (same set)</button>
+          <button class="btn danger" id="clearAllBtn" type="button">Clear & import new set</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="examPanel">
+      <div class="hd">
+        <h2>2) Exam</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <span class="pill" id="examProgressPill">Question 1 / 1</span>
+          <span class="pill" id="examAnsweredPill">Answered: 0</span>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="stats">
+          <div class="stat">
+            <div class="k">Questions</div>
+            <div class="v" id="examQuestionCountText">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Answered</div>
+            <div class="v" id="examAnsweredText">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Remaining</div>
+            <div class="v" id="examRemainingText">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Selected answer</div>
+            <div class="v" id="examSelectionText">None</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; display:grid; gap:10px;">
+          <div class="progressbar" aria-label="exam progress">
+            <div id="examProgressFill"></div>
+          </div>
+
+          <div class="qwrap">
+            <div class="def">
+              <div class="label">Definition</div>
+              <div id="examDefinitionText">-</div>
+            </div>
+
+            <div class="choices" id="examChoicesBox"></div>
+
+            <div class="row" style="margin-top:2px;">
+              <div class="hint">
+                Choose an answer and continue. Your misses are only shown when the exam is over.
+              </div>
+              <button class="btn" id="examNextBtn" type="button" disabled>Next question</button>
+            </div>
+
+            <div class="footerNote">
+              Keyboard: <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> to select,
+              <span class="kbd">Enter</span> to continue after picking an answer.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="examDonePanel">
+      <div class="hd">
+        <h2>Exam Results</h2>
+        <span class="pill">Completed</span>
+      </div>
+      <div class="bd">
+        <p style="margin:0 0 10px; font-weight:800; font-size:20px;" id="examGradeText">Grade: 0%</p>
+        <p class="sub" style="margin:0 0 8px;" id="examScoreText">Score: 0 / 0</p>
+        <p class="sub" style="margin:0 0 14px;" id="examReviewText">No exam taken yet.</p>
+        <div class="row">
+          <button class="btn secondary" id="examAgainBtn" type="button">Take exam again</button>
+          <button class="btn danger" id="examClearBtn" type="button">Clear & import new set</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TERMS_STORAGE_KEY = "business-law-terms";
+
+    // -------------------------
+    // Utilities
+    // -------------------------
+    function shuffle(arr){
+      for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+    function escapeHTML(str){
+      return str.replace(/[&<>"']/g, (m)=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[m]));
+    }
+
+    // -------------------------
+    // Parsing
+    // -------------------------
+    function parseCards(text){
+      const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+      const cards = [];
+      const seen = new Set();
+
+      for(const line of lines){
+        const idx = line.indexOf(":");
+        if(idx === -1) continue;
+        const term = line.slice(0, idx).trim();
+        const def  = line.slice(idx+1).trim();
+        if(!term || !def) continue;
+
+        const key = (term + "||" + def).toLowerCase();
+        if(seen.has(key)) continue; // avoid duplicates
+        seen.add(key);
+
+        cards.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2),
+          term,
+          def
+        });
+      }
+      return cards;
+    }
+
+    // Split into 7 sections as evenly as possible.
+    function splitIntoSections(cards, sectionCount=7){
+      const sections = Array.from({length: sectionCount}, ()=>[]);
+      const n = cards.length;
+      const base = Math.floor(n / sectionCount);
+      const remainder = n % sectionCount;
+
+      let idx = 0;
+      for(let s=0; s<sectionCount; s++){
+        const size = base + (s < remainder ? 1 : 0);
+        sections[s] = cards.slice(idx, idx + size);
+        idx += size;
+      }
+      return sections;
+    }
+
+    // -------------------------
+    // State
+    // -------------------------
+    const state = {
+      allCards: [],
+      sections: [],
+      sectionIndex: 0,
+
+      // section learning loop
+      order: [],            // array of card indices within current section
+      ptr: 0,               // pointer into order
+      retryQueue: [],       // queue of card indices that were missed
+      mastered: new Set(),  // card.id mastered within section
+
+      // current question
+      currentCard: null,
+      currentChoices: [],   // [{term, isCorrect}]
+      locked: false,
+
+      // stats
+      streak: 0,
+      attempts: 0,
+      correct: 0,
+
+      // mode
+      mode: "study",
+
+      // exam
+      examOrder: [],
+      examIndex: 0,
+      examCurrentCard: null,
+      examChoices: [],
+      examSelectedIndex: null,
+      examResponses: []
+    };
+
+    // -------------------------
+    // DOM
+    // -------------------------
+    const importPanel = document.getElementById("importPanel");
+    const learnPanel  = document.getElementById("learnPanel");
+    const donePanel   = document.getElementById("donePanel");
+    const examPanel   = document.getElementById("examPanel");
+    const examDonePanel = document.getElementById("examDonePanel");
+
+    const importBox = document.getElementById("importBox");
+    const startBtn  = document.getElementById("startBtn");
+    const resetBtn  = document.getElementById("resetBtn");
+    const loadSampleBtn = document.getElementById("loadSampleBtn");
+    const importStatus = document.getElementById("importStatus");
+    const studyModeBtn = document.getElementById("studyModeBtn");
+    const examModeBtn = document.getElementById("examModeBtn");
+
+    const sectionPill = document.getElementById("sectionPill");
+    const queuePill   = document.getElementById("queuePill");
+
+    const sectionProgressText = document.getElementById("sectionProgressText");
+    const streakText   = document.getElementById("streakText");
+    const attemptsText = document.getElementById("attemptsText");
+    const accuracyText = document.getElementById("accuracyText");
+
+    const progressFill = document.getElementById("progressFill");
+
+    const definitionText = document.getElementById("definitionText");
+    const choicesBox = document.getElementById("choicesBox");
+
+    const feedbackBox  = document.getElementById("feedbackBox");
+    const feedbackText = document.getElementById("feedbackText");
+    const feedbackMsg  = document.getElementById("feedbackMsg");
+    const nextBtn      = document.getElementById("nextBtn");
+    const toggleDefBtn = document.getElementById("toggleDefBtn");
+
+    const studyAgainBtn = document.getElementById("studyAgainBtn");
+    const clearAllBtn   = document.getElementById("clearAllBtn");
+    const examProgressPill = document.getElementById("examProgressPill");
+    const examAnsweredPill = document.getElementById("examAnsweredPill");
+    const examQuestionCountText = document.getElementById("examQuestionCountText");
+    const examAnsweredText = document.getElementById("examAnsweredText");
+    const examRemainingText = document.getElementById("examRemainingText");
+    const examSelectionText = document.getElementById("examSelectionText");
+    const examProgressFill = document.getElementById("examProgressFill");
+    const examDefinitionText = document.getElementById("examDefinitionText");
+    const examChoicesBox = document.getElementById("examChoicesBox");
+    const examNextBtn = document.getElementById("examNextBtn");
+    const examGradeText = document.getElementById("examGradeText");
+    const examScoreText = document.getElementById("examScoreText");
+    const examReviewText = document.getElementById("examReviewText");
+    const examAgainBtn = document.getElementById("examAgainBtn");
+    const examClearBtn = document.getElementById("examClearBtn");
+
+    // -------------------------
+    // Setup / Reset
+    // -------------------------
+    function hardReset(){
+      state.allCards = [];
+      state.sections = [];
+      state.sectionIndex = 0;
+      state.order = [];
+      state.ptr = 0;
+      state.retryQueue = [];
+      state.mastered = new Set();
+      state.currentCard = null;
+      state.currentChoices = [];
+      state.locked = false;
+      state.streak = 0;
+      state.attempts = 0;
+      state.correct = 0;
+      state.mode = "study";
+      state.examOrder = [];
+      state.examIndex = 0;
+      state.examCurrentCard = null;
+      state.examChoices = [];
+      state.examSelectedIndex = null;
+      state.examResponses = [];
+
+      importBox.value = "";
+      importStatus.textContent = "Not started";
+      importStatus.style.color = "";
+
+      importPanel.classList.remove("hidden");
+      learnPanel.classList.add("hidden");
+      donePanel.classList.add("hidden");
+      examPanel.classList.add("hidden");
+      examDonePanel.classList.add("hidden");
+      studyModeBtn.classList.add("active");
+      examModeBtn.classList.remove("active");
+    }
+
+    function setStatus(text, tone){
+      importStatus.textContent = text;
+      if(tone === "good") importStatus.style.color = "var(--good)";
+      else if(tone === "bad") importStatus.style.color = "var(--bad)";
+      else if(tone === "warn") importStatus.style.color = "var(--warn)";
+      else importStatus.style.color = "";
+    }
+
+    // -------------------------
+    // Learn flow
+    // -------------------------
+    function startLearning(cards){
+      state.allCards = shuffle(cards.slice());
+      state.sections = splitIntoSections(state.allCards, 7);
+      state.sectionIndex = 0;
+      initSection();
+      importPanel.classList.add("hidden");
+      learnPanel.classList.remove("hidden");
+      donePanel.classList.add("hidden");
+      examPanel.classList.add("hidden");
+      examDonePanel.classList.add("hidden");
+      renderQuestion();
+    }
+
+    function setMode(mode){
+      state.mode = mode;
+      studyModeBtn.classList.toggle("active", mode === "study");
+      examModeBtn.classList.toggle("active", mode === "exam");
+    }
+
+    function buildExamChoices(correctCard){
+      const pool = shuffle(state.allCards.filter(c=>c.id !== correctCard.id).slice());
+      const distractors = [];
+
+      for(const card of pool){
+        if(distractors.length >= 3) break;
+        if(!distractors.includes(card.term)) distractors.push(card.term);
+      }
+
+      while(distractors.length < 3) distractors.push("-");
+
+      return shuffle([
+        { term: correctCard.term, isCorrect: true },
+        ...distractors.map(term=>({term, isCorrect:false}))
+      ]);
+    }
+
+    function startExam(cards){
+      state.allCards = shuffle(cards.slice());
+      state.examOrder = shuffle(state.allCards.slice());
+      state.examIndex = 0;
+      state.examCurrentCard = null;
+      state.examChoices = [];
+      state.examSelectedIndex = null;
+      state.examResponses = [];
+
+      importPanel.classList.add("hidden");
+      learnPanel.classList.add("hidden");
+      donePanel.classList.add("hidden");
+      examDonePanel.classList.add("hidden");
+      examPanel.classList.remove("hidden");
+      renderExamQuestion();
+    }
+
+    function renderExamStats(){
+      const total = state.examOrder.length || 1;
+      const answered = state.examResponses.length;
+      const currentDisplay = Math.min(state.examIndex + 1, total);
+
+      examProgressPill.textContent = `Question ${currentDisplay} / ${total}`;
+      examAnsweredPill.textContent = `Answered: ${answered}`;
+      examQuestionCountText.textContent = String(total);
+      examAnsweredText.textContent = String(answered);
+      examRemainingText.textContent = String(Math.max(total - answered, 0));
+      examSelectionText.textContent = state.examSelectedIndex === null
+        ? "None"
+        : state.examChoices[state.examSelectedIndex].term;
+      examProgressFill.style.width = `${clamp((answered / total) * 100, 0, 100)}%`;
+    }
+
+    function renderExamQuestion(){
+      if(state.examIndex >= state.examOrder.length){
+        finishExam();
+        return;
+      }
+
+      state.examCurrentCard = state.examOrder[state.examIndex];
+      state.examChoices = buildExamChoices(state.examCurrentCard);
+      state.examSelectedIndex = null;
+      examNextBtn.disabled = true;
+      examDefinitionText.textContent = state.examCurrentCard.def;
+      examChoicesBox.innerHTML = "";
+
+      state.examChoices.forEach((choice, index)=>{
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.type = "button";
+        btn.dataset.index = String(index);
+        btn.innerHTML = `<span style="opacity:.75; font-family:var(--mono); font-weight:900; margin-right:10px;">${index+1}.</span> ${escapeHTML(choice.term)}`;
+        btn.addEventListener("click", ()=> selectExamAnswer(index));
+        examChoicesBox.appendChild(btn);
+      });
+
+      renderExamStats();
+    }
+
+    function selectExamAnswer(index){
+      state.examSelectedIndex = index;
+      Array.from(examChoicesBox.querySelectorAll(".choice")).forEach((btn, btnIndex)=>{
+        btn.classList.toggle("selected", btnIndex === index);
+      });
+      examNextBtn.disabled = false;
+      renderExamStats();
+    }
+
+    function submitExamAnswer(){
+      if(state.examSelectedIndex === null || !state.examCurrentCard) return;
+
+      const selected = state.examChoices[state.examSelectedIndex];
+      state.examResponses.push({
+        card: state.examCurrentCard,
+        selectedTerm: selected.term,
+        correct: selected.isCorrect
+      });
+
+      state.examIndex += 1;
+      renderExamQuestion();
+    }
+
+    function finishExam(){
+      const total = state.examResponses.length;
+      const correct = state.examResponses.filter(x=>x.correct).length;
+      const pct = total ? Math.round((correct / total) * 100) : 0;
+      const missed = state.examResponses.filter(x=>!x.correct);
+
+      examPanel.classList.add("hidden");
+      examDonePanel.classList.remove("hidden");
+      examGradeText.textContent = `Grade: ${pct}%`;
+      examScoreText.textContent = `Score: ${correct} / ${total}`;
+      examReviewText.textContent = missed.length
+        ? `Missed: ${missed.map(x=>x.card.term).join(", ")}`
+        : "Perfect score.";
+    }
+
+    function initSection(){
+      const sectionCards = state.sections[state.sectionIndex] || [];
+      state.order = shuffle(sectionCards.map((_, i)=>i)); // indices within section
+      state.ptr = 0;
+      state.retryQueue = [];
+      state.mastered = new Set();
+      state.currentCard = null;
+      state.currentChoices = [];
+      state.locked = false;
+      state.streak = 0;
+      state.attempts = 0;
+      state.correct = 0;
+      feedbackBox.classList.add("hidden");
+      updateHeaderStats();
+    }
+
+    function currentSectionCards(){
+      return state.sections[state.sectionIndex] || [];
+    }
+
+    // Pick next card index:
+    // - Prefer normal order
+    // - If we reached end, start pulling from retryQueue
+    // - To space repeats, we re-add missed items to the end of retryQueue
+    function nextCardIndex(){
+      const sectionCards = currentSectionCards();
+      if(sectionCards.length === 0) return null;
+
+      // If mastered all cards: section complete
+      if(state.mastered.size >= sectionCards.length){
+        return null;
+      }
+
+      // Find next unmastered from order
+      while(state.ptr < state.order.length){
+        const idx = state.order[state.ptr++];
+        const card = sectionCards[idx];
+        if(card && !state.mastered.has(card.id)){
+          return idx;
+        }
+      }
+
+      // Otherwise pull from retryQueue until we find an unmastered item
+      while(state.retryQueue.length){
+        const idx = state.retryQueue.shift();
+        const card = sectionCards[idx];
+        if(card && !state.mastered.has(card.id)){
+          return idx;
+        }
+      }
+
+      // If we got here but not mastered all, reshuffle remaining and continue
+      const remaining = sectionCards
+        .map((c, i)=>({c, i}))
+        .filter(x=>!state.mastered.has(x.c.id))
+        .map(x=>x.i);
+      state.order = shuffle(remaining);
+      state.ptr = 0;
+      return nextCardIndex();
+    }
+
+    function buildChoices(correctCard){
+      const allTerms = currentSectionCards().map(c=>c.term);
+      const distractors = [];
+
+      // Ensure we can get unique distractors
+      const pool = allTerms.filter(t=>t !== correctCard.term);
+      shuffle(pool);
+
+      for(const t of pool){
+        if(distractors.length >= 3) break;
+        if(!distractors.includes(t)) distractors.push(t);
+      }
+
+      // If section has <4 cards, pull from entire set for distractors
+      if(distractors.length < 3){
+        const globalPool = state.allCards.map(c=>c.term).filter(t=>t !== correctCard.term);
+        shuffle(globalPool);
+        for(const t of globalPool){
+          if(distractors.length >= 3) break;
+          if(!distractors.includes(t)) distractors.push(t);
+        }
+      }
+
+      // Final fallback (very small sets): pad with "—"
+      while(distractors.length < 3) distractors.push("—");
+
+      const choices = [
+        { term: correctCard.term, isCorrect: true },
+        ...distractors.map(t=>({term:t, isCorrect:false}))
+      ];
+      shuffle(choices);
+      return choices;
+    }
+
+    function renderQuestion(){
+      state.locked = false;
+      feedbackBox.classList.add("hidden");
+
+      const sectionCards = currentSectionCards();
+      const idx = nextCardIndex();
+
+      if(idx === null){
+        // Section complete
+        advanceSectionOrFinish();
+        return;
+      }
+
+      state.currentCard = sectionCards[idx];
+      state.currentChoices = buildChoices(state.currentCard);
+
+      definitionText.textContent = state.currentCard.def;
+
+      // Render choices
+      choicesBox.innerHTML = "";
+      state.currentChoices.forEach((ch, i)=>{
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.type = "button";
+        btn.dataset.index = String(i);
+        btn.innerHTML = `<span style="opacity:.75; font-family:var(--mono); font-weight:900; margin-right:10px;">${i+1}.</span> ${escapeHTML(ch.term)}`;
+        btn.addEventListener("click", ()=> choose(i));
+        choicesBox.appendChild(btn);
+      });
+
+      updateHeaderStats();
+      updateQueuePill();
+    }
+
+    function updateQueuePill(){
+      queuePill.textContent = `Queue: ${state.retryQueue.length}`;
+    }
+
+    function updateHeaderStats(){
+      const sectionCards = currentSectionCards();
+      sectionPill.textContent = `Section ${state.sectionIndex+1} / 7`;
+
+      sectionProgressText.textContent = `${state.mastered.size} / ${sectionCards.length} mastered`;
+      streakText.textContent = String(state.streak);
+      attemptsText.textContent = String(state.attempts);
+
+      if(state.attempts === 0){
+        accuracyText.textContent = "—";
+      }else{
+        const pct = Math.round((state.correct / state.attempts) * 100);
+        accuracyText.textContent = `${pct}%`;
+      }
+
+      const total = sectionCards.length || 1;
+      const pctMastered = Math.round((state.mastered.size / total) * 100);
+      progressFill.style.width = `${clamp(pctMastered, 0, 100)}%`;
+    }
+
+    function lockChoices(){
+      state.locked = true;
+      Array.from(choicesBox.querySelectorAll(".choice")).forEach(b=>b.disabled = true);
+    }
+
+    function revealCorrectChoice(){
+      const buttons = Array.from(choicesBox.querySelectorAll(".choice"));
+      buttons.forEach((btn, i)=>{
+        const ch = state.currentChoices[i];
+        if(ch.isCorrect) btn.classList.add("correct");
+      });
+    }
+
+    function choose(choiceIndex){
+      if(state.locked) return;
+
+      const chosen = state.currentChoices[choiceIndex];
+      const buttons = Array.from(choicesBox.querySelectorAll(".choice"));
+      const btn = buttons[choiceIndex];
+
+      state.attempts += 1;
+
+      // Mark selected + reveal correct
+      if(chosen.isCorrect){
+        state.correct += 1;
+        state.streak += 1;
+
+        btn.classList.add("correct");
+        // Master this card
+        state.mastered.add(state.currentCard.id);
+
+        showFeedback(true, `Correct — "${state.currentCard.term}"`);
+      }else{
+        state.streak = 0;
+
+        btn.classList.add("wrong");
+        revealCorrectChoice();
+
+        // Add to retry queue (spaced repeat)
+        // push twice-ish spacing: add a couple fillers of random unmastered if possible
+        const sectionCards = currentSectionCards();
+        const currentIdx = sectionCards.findIndex(c=>c.id === state.currentCard.id);
+
+        // Add the missed question back near the end
+        state.retryQueue.push(currentIdx);
+
+        showFeedback(false, `Incorrect — correct answer: "${state.currentCard.term}"`);
+      }
+
+      lockChoices();
+      updateHeaderStats();
+      updateQueuePill();
+      nextBtn.focus();
+    }
+
+    function showFeedback(isGood, text){
+      feedbackBox.classList.remove("hidden");
+      feedbackBox.classList.toggle("good", isGood);
+      feedbackBox.classList.toggle("bad", !isGood);
+
+      const icon = feedbackMsg.querySelector("span");
+      icon.textContent = isGood ? "✓" : "✕";
+      feedbackText.textContent = text;
+    }
+
+    function goNext(){
+      if(!state.locked) return; // only after answering
+      renderQuestion();
+    }
+
+    function revealAnswerCountsAsWrong(){
+      // If user reveals, treat it as a wrong attempt (so it comes back)
+      if(state.locked) return;
+
+      // Reveal correct term + mark as wrong attempt
+      state.attempts += 1;
+      state.streak = 0;
+
+      revealCorrectChoice();
+
+      const sectionCards = currentSectionCards();
+      const currentIdx = sectionCards.findIndex(c=>c.id === state.currentCard.id);
+      state.retryQueue.push(currentIdx);
+
+      lockChoices();
+      showFeedback(false, `Revealed — correct answer: "${state.currentCard.term}" (this will repeat)`);
+      updateHeaderStats();
+      updateQueuePill();
+      nextBtn.focus();
+    }
+
+    function advanceSectionOrFinish(){
+      // If we completed the section, move to next
+      if(state.sectionIndex < 6){
+        state.sectionIndex += 1;
+        initSection();
+        renderQuestion();
+      }else{
+        // finished all
+        learnPanel.classList.add("hidden");
+        donePanel.classList.remove("hidden");
+      }
+    }
+
+    // -------------------------
+    // Events
+    // -------------------------
+    startBtn.addEventListener("click", ()=>{
+      const cards = parseCards(importBox.value);
+      if(cards.length < 4){
+        setStatus(`Need at least 4 cards (you have ${cards.length}).`, "warn");
+        return;
+      }
+      localStorage.setItem(TERMS_STORAGE_KEY, importBox.value);
+      setStatus(`Loaded ${cards.length} cards.`, "good");
+      if(state.mode === "exam"){
+        startExam(cards);
+      }else{
+        startLearning(cards);
+      }
+    });
+
+    resetBtn.addEventListener("click", ()=>{
+      localStorage.removeItem(TERMS_STORAGE_KEY);
+      hardReset();
+    });
+
+    loadSampleBtn.addEventListener("click", ()=>{
+      importBox.value = [
+        "Law: Enforceable rules governing relationships among individuals and their society",
+        "Liability: The state of being legally responsible for a debt or obligation",
+        "Ethics: Principles governing what constitutes right or wrong behavior",
+        "Common law: Law developed from judicial decisions rather than statutes",
+        "Statutory law: Law enacted by legislative bodies",
+        "Case law: Rules of law announced in court decisions"
+      ].join("\n");
+      localStorage.setItem(TERMS_STORAGE_KEY, importBox.value);
+      setStatus("Sample loaded.", "good");
+    });
+
+    nextBtn.addEventListener("click", goNext);
+    examNextBtn.addEventListener("click", submitExamAnswer);
+    studyModeBtn.addEventListener("click", ()=> setMode("study"));
+    examModeBtn.addEventListener("click", ()=> setMode("exam"));
+
+    toggleDefBtn.addEventListener("click", revealAnswerCountsAsWrong);
+
+    studyAgainBtn.addEventListener("click", ()=>{
+      // restart from section 1 with same cards
+      state.sectionIndex = 0;
+      initSection();
+      donePanel.classList.add("hidden");
+      learnPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    clearAllBtn.addEventListener("click", ()=>{
+      localStorage.removeItem(TERMS_STORAGE_KEY);
+      hardReset();
+    });
+
+    examAgainBtn.addEventListener("click", ()=>{
+      if(state.allCards.length >= 4){
+        startExam(state.allCards);
+      }
+    });
+
+    examClearBtn.addEventListener("click", ()=>{
+      localStorage.removeItem(TERMS_STORAGE_KEY);
+      hardReset();
+    });
+
+    // Keyboard controls
+    window.addEventListener("keydown", (e)=>{
+      if(!learnPanel.classList.contains("hidden")){
+        // Answer with 1-4
+        if(!state.locked && ["1","2","3","4"].includes(e.key)){
+          const idx = Number(e.key) - 1;
+          const btn = choicesBox.querySelector(`.choice[data-index="${idx}"]`);
+          if(btn) btn.click();
+        }
+
+        // Next with Enter
+        if(state.locked && e.key === "Enter"){
+          e.preventDefault();
+          goNext();
+        }
+      }
+
+      if(!examPanel.classList.contains("hidden")){
+        if(["1","2","3","4"].includes(e.key)){
+          const idx = Number(e.key) - 1;
+          const btn = examChoicesBox.querySelector(`.choice[data-index="${idx}"]`);
+          if(btn) btn.click();
+        }
+
+        if(e.key === "Enter" && !examNextBtn.disabled){
+          e.preventDefault();
+          submitExamAnswer();
+        }
+      }
+    });
+
+    // Initial
+    hardReset();
+    const savedTerms = localStorage.getItem(TERMS_STORAGE_KEY);
+    if(savedTerms){
+      importBox.value = savedTerms;
+      setStatus("Loaded saved terms.", "good");
+    }
+  </script>
+</body>
+</html>
