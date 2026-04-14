@@ -313,7 +313,7 @@
     <h1>Local “Learn Mode”</h1>
     <p class="sub">
       Paste <span class="kbd">Term: Definition</span> lines → answer definition-to-term multiple choice →
-      missed items come back later → 7 sections. No login. Works offline.
+      missed items come back later → sections of 7 cards. No login. Works offline.
     </p>
   </header>
 
@@ -332,7 +332,7 @@ Ethics: Principles governing what constitutes right or wrong behavior
         <div class="modeGrid" aria-label="mode selector">
           <button class="modeBtn active" id="studyModeBtn" type="button" data-mode="study">
             <div class="title">Study mode</div>
-            <div class="desc">7 sections, instant correction, missed questions repeat until mastered.</div>
+            <div class="desc">Sections of 7 cards, instant correction, missed questions repeat until mastered.</div>
           </button>
           <button class="modeBtn" id="examModeBtn" type="button" data-mode="exam">
             <div class="title">Exam mode</div>
@@ -358,7 +358,7 @@ Ethics: Principles governing what constitutes right or wrong behavior
       <div class="hd">
         <h2>2) Learn</h2>
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          <span class="pill" id="sectionPill">Section 1 / 7</span>
+          <span class="pill" id="sectionPill">Section 1 / 1</span>
           <span class="pill" id="queuePill">Queue: 0</span>
           <button class="btn secondary" id="toggleDefBtn" type="button" title="Show the answer (counts as wrong)">Reveal answer</button>
         </div>
@@ -421,7 +421,7 @@ Ethics: Principles governing what constitutes right or wrong behavior
       </div>
       <div class="bd">
         <p style="margin:0 0 10px; font-weight:800; font-size:16px;">
-          You finished all 7 sections 🎉
+          You finished all sections 🎉
         </p>
         <p class="sub" style="margin:0 0 14px;">
           Want to study again later? Keep this file and paste a new set anytime.
@@ -555,18 +555,11 @@ Ethics: Principles governing what constitutes right or wrong behavior
       return cards;
     }
 
-    // Split into 7 sections as evenly as possible.
-    function splitIntoSections(cards, sectionCount=7){
-      const sections = Array.from({length: sectionCount}, ()=>[]);
-      const n = cards.length;
-      const base = Math.floor(n / sectionCount);
-      const remainder = n % sectionCount;
-
-      let idx = 0;
-      for(let s=0; s<sectionCount; s++){
-        const size = base + (s < remainder ? 1 : 0);
-        sections[s] = cards.slice(idx, idx + size);
-        idx += size;
+    // Split into sections of 7 cards each.
+    function splitIntoSections(cards, sectionSize=7){
+      const sections = [];
+      for(let idx = 0; idx < cards.length; idx += sectionSize){
+        sections.push(cards.slice(idx, idx + sectionSize));
       }
       return sections;
     }
@@ -978,7 +971,8 @@ Ethics: Principles governing what constitutes right or wrong behavior
 
     function updateHeaderStats(){
       const sectionCards = currentSectionCards();
-      sectionPill.textContent = `Section ${state.sectionIndex+1} / 7`;
+      const totalSections = Math.max(state.sections.length, 1);
+      sectionPill.textContent = `Section ${state.sectionIndex+1} / ${totalSections}`;
 
       sectionProgressText.textContent = `${state.mastered.size} / ${sectionCards.length} mastered`;
       streakText.textContent = String(state.streak);
@@ -1089,7 +1083,7 @@ Ethics: Principles governing what constitutes right or wrong behavior
 
     function advanceSectionOrFinish(){
       // If we completed the section, move to next
-      if(state.sectionIndex < 6){
+      if(state.sectionIndex < state.sections.length - 1){
         state.sectionIndex += 1;
         initSection();
         renderQuestion();
